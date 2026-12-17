@@ -11,26 +11,31 @@ All personal device names, room hints, switch allowlists, and thermostat bounds 
 
 ```json
 {
-  "lights": {
-    "holiday tree": "switch.living_room_tree_plug",
-    "porch lights": "switch.front_porch_lights",
-    "desk lamp": "light.office_desk_lamp"
+  "switches": {
+    "switch.holiday_tree": {
+      "label": "Holiday tree",
+      "aliases": ["holiday tree", "christmas tree", "living room tree", "the tree"]
+    }
   },
-  "allowed_switches": [
-    "switch.living_room_tree_plug",
-    "switch.front_porch_lights"
-  ],
-  "climates": {
-    "downstairs": "climate.hallway_thermostat",
+  "lights": {
+    "light.bedroom_lamp": {
+      "label": "Bedroom lamp",
+      "aliases": ["bedroom light", "bedroom lamp", "nightstand light"]
+    }
+  },
+  "area_aliases": {
+    "bedroom": ["Primary Bedroom", "Bedroom"],
+    "office": ["Office", "Study"]
+  },
+  "climate_zones": {
+    "main": "climate.main_floor_thermostat",
     "bedroom": "climate.bedroom_thermostat"
   },
-  "default_climate": "climate.hallway_thermostat",
-  "room_area_hints": {
-    "office": "office",
-    "kitchen": "kitchen",
-    "bedroom": "bedroom"
+  "climate_labels": {
+    "climate.main_floor_thermostat": "main floor",
+    "climate.bedroom_thermostat": "bedroom"
   },
-  "temp_bounds_f": [58, 82]
+  "default_climate_zone": "main"
 }
 ```
 
