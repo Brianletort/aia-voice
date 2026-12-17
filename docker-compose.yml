@@ -1,0 +1,82 @@
+services:
+  voice-audio:
+    build:
+      context: .
+      dockerfile: services/voice-audio/Dockerfile
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      AUDIO_DEVICE: ${AUDIO_DEVICE:-auto}
+      WHISPER_MODEL: ${WHISPER_MODEL:-small.en}
+    ports:
+      - "8094:8094"
+    restart: unless-stopped
+
+  homeassistant-mcp:
+    build:
+      context: .
+      dockerfile: services/homeassistant-mcp/Dockerfile
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      HA_URL: ${HA_URL:-http://127.0.0.1:8123}
+      HA_TOKEN: ${HA_TOKEN:-}
+      HA_ALIASES_FILE: /app/config/aliases.example.json
+    volumes:
+      - ./config:/app/config:ro
+    ports:
+      - "8796:8796"
+    restart: unless-stopped
+
+  vault-context-mcp:
+    build:
+      context: .
+      dockerfile: services/vault-context-mcp/Dockerfile
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      VAULT_PATH: /vault
+    volumes:
+      - ${VAULT_PATH:-./sample-vault}:/vault
+    ports:
+      - "8797:8797"
+    restart: unless-stopped
+
+  host-actions-mcp:
+    build:
+      context: .
+      dockerfile: services/host-actions-mcp/Dockerfile
+    env_file:
+      - path: .env
+        required: false
+    ports:
+      - "8798:8798"
+    restart: unless-stopped
+
+  voice-bridge:
+    build:
+      context: .
+      dockerfile: services/voice-bridge/Dockerfile
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      LLM_BACKEND: ${LLM_BACKEND:-openai_compatible}
+      VOICE_AUDIO_URL: http://voice-audio:8094
+      HA_MCP_BASE: http://homeassistant-mcp:8796
+      HA_MCP_URL: http://homeassistant-mcp:8796/mcp
+      VAULT_MCP_URL: http://vault-context-mcp:8797/mcp
+      HOST_ACTIONS_BASE: http://host-actions-mcp:8798
+      HOST_ACTIONS_MCP_URL: http://host-actions-mcp:8798/mcp
+      ALLOW_LAN_CLIENTS: ${ALLOW_LAN_CLIENTS:-true}
+    depends_on:
+      - voice-audio
+      - homeassistant-mcp
+      - vault-context-mcp
+      - host-actions-mcp
+    ports:
+      - "8795:8795"
+    restart: unless-stopped

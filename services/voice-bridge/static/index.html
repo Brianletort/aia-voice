@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="AIA" />
+  <meta name="theme-color" content="#000000" />
+  <link rel="manifest" href="/static/manifest.json" />
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/static/icon.svg" />
+  <title>AIA</title>
+  <style>
+    :root {
+      --bg: #000000;
+      --fg: #f5f5f4;
+      --muted: rgba(245, 245, 244, 0.48);
+      --subtle: rgba(255, 255, 255, 0.08);
+      --border: rgba(255, 255, 255, 0.12);
+      --warm: #f6d5b0;
+      --cyan: #7dd3fc;
+      --violet: #c4b5fd;
+      --emerald: #34d399;
+      --danger: #fb7185;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      background: var(--bg); color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", sans-serif;
+      overflow: hidden; user-select: none;
+    }
+    .app {
+      display: flex; flex-direction: column; justify-content: space-between;
+      width: 100%; height: 100%;
+      padding: calc(env(safe-area-inset-top, 20px) + 14px) 20px calc(env(safe-area-inset-bottom, 20px) + 16px);
+    }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted);
+    }
+    .topbar-right { display: flex; align-items: center; gap: 8px; }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 600; color: var(--fg); letter-spacing: 0.22em; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: #52525b; transition: background 0.3s ease, box-shadow 0.3s ease; }
+    .dot.live { background: var(--emerald); box-shadow: 0 0 10px var(--emerald); }
+    .select-pill {
+      background: var(--subtle); color: var(--fg); border: 1px solid var(--border);
+      border-radius: 999px; padding: 6px 12px; font-size: 12px; outline: none; cursor: pointer;
+    }
+    .select-pill.strategy-active {
+      background: rgba(196, 181, 253, 0.16); border-color: rgba(196, 181, 253, 0.55); color: var(--violet);
+    }
+    .stage {
+      position: relative; flex: 1; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; min-height: 0;
+    }
+    #orbCanvas {
+      width: min(72vw, 310px); height: min(72vw, 310px);
+      cursor: pointer; touch-action: manipulation;
+    }
+    .status-line {
+      margin-top: 14px; font-size: 14px; font-weight: 400; color: var(--muted);
+      letter-spacing: 0.03em; text-align: center; min-height: 20px;
+    }
+    .caption-live {
+      margin-top: 12px; max-width: 90%; font-size: 16px; line-height: 1.45;
+      color: rgba(245, 245, 244, 0.88); text-align: center; min-height: 46px;
+      display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .metrics-line {
+      margin-top: 8px; font-size: 11px; font-variant-numeric: tabular-nums;
+      color: rgba(245, 245, 244, 0.32); min-height: 15px;
+    }
+    .deep-pill {
+      display: none; align-items: center; gap: 7px; margin-top: 8px;
+      padding: 5px 12px; border-radius: 999px; font-size: 11px;
+      background: rgba(125, 211, 252, 0.1); border: 1px solid rgba(125, 211, 252, 0.3); color: var(--cyan);
+    }
+    .deep-pill.active { display: inline-flex; }
+    .controls {
+      display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap;
+    }
+    .btn-pill {
+      background: var(--subtle); color: var(--fg); border: 1px solid var(--border);
+      border-radius: 999px; padding: 11px 17px; font-size: 13px; font-weight: 500;
+      cursor: pointer; transition: all 0.18s ease;
+    }
+    .btn-pill.active { background: rgba(246, 213, 176, 0.16); border-color: rgba(246, 213, 176, 0.5); color: var(--warm); }
+    .btn-pill.muted { background: rgba(251, 113, 133, 0.14); border-color: rgba(251, 113, 133, 0.45); color: var(--danger); }
+    .badge {
+      display: inline-block; min-width: 17px; height: 17px; padding: 0 5px;
+      border-radius: 999px; background: var(--warm); color: #000; font-size: 11px;
+      font-weight: 700; line-height: 17px; text-align: center; margin-left: 5px;
+    }
+    /* Tap-to-Confirm Sheet */
+    .confirm-sheet {
+      display: none; position: fixed; left: 16px; right: 16px;
+      bottom: calc(env(safe-area-inset-bottom, 20px) + 78px);
+      background: rgba(18, 18, 20, 0.96); backdrop-filter: blur(20px);
+      border: 1px solid rgba(246, 213, 176, 0.45); border-radius: 20px;
+      padding: 16px; z-index: 40; box-shadow: 0 18px 48px rgba(0,0,0,0.85);
+    }
+    .confirm-sheet.open { display: block; }
+    .confirm-title { font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--warm); margin-bottom: 6px; }
+    .confirm-label { font-size: 15px; font-weight: 500; margin-bottom: 14px; }
+    .confirm-actions { display: flex; gap: 10px; }
+    .confirm-actions button {
+      flex: 1; padding: 11px; border-radius: 12px; border: none; font-size: 14px; font-weight: 600; cursor: pointer;
+    }
+    .btn-approve { background: var(--emerald); color: #022c22; }
+    .btn-cancel { background: rgba(255,255,255,0.1); color: var(--fg); }
+
+    /* Swipe-up Drawer */
+    .drawer {
+      position: fixed; left: 0; right: 0; bottom: 0; height: 76vh;
+      background: rgba(10, 10, 12, 0.97); backdrop-filter: blur(24px);
+      border-top: 1px solid var(--border); border-radius: 24px 24px 0 0;
+      transform: translateY(102%); transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex; flex-direction: column; z-index: 50;
+      padding: 12px 18px calc(env(safe-area-inset-bottom, 20px) + 12px);
+    }
+    .drawer.open { transform: translateY(0); }
+    .drawer-handle {
+      width: 40px; height: 4px; border-radius: 99px; background: rgba(255,255,255,0.22);
+      margin: 2px auto 12px; cursor: pointer;
+    }
+    .drawer-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .drawer-header h3 { margin: 0; font-size: 14px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+    .drawer-body { flex: 1; overflow-y: auto; user-select: text; padding-right: 4px; }
+    .card {
+      background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+      border-radius: 14px; padding: 12px 14px; margin-bottom: 10px;
+      font-size: 14px; line-height: 1.5; white-space: pre-wrap; word-break: break-word;
+    }
+    .card-meta { font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--warm); margin-bottom: 5px; }
+    .card.user { border-color: rgba(125, 211, 252, 0.25); }
+    .card.user .card-meta { color: var(--cyan); }
+    .text-bar { display: flex; gap: 8px; margin-top: 10px; }
+    .text-bar input {
+      flex: 1; background: rgba(255,255,255,0.06); border: 1px solid var(--border);
+      border-radius: 12px; padding: 11px 14px; color: var(--fg); font-size: 15px; outline: none;
+    }
+    .text-bar button {
+      background: var(--warm); color: #000; border: none; border-radius: 12px;
+      padding: 0 16px; font-weight: 600; font-size: 14px; cursor: pointer;
+    }
+    .room-tag { font-size: 11px; color: var(--muted); letter-spacing: 0.12em; text-transform: uppercase; }
+    .ignored-chip {
+      display: none; margin: 10px auto 0; max-width: 92%; padding: 8px 14px; border-radius: 999px;
+      font-size: 13px; color: var(--muted); background: var(--subtle); border: 1px dashed var(--border);
+      cursor: pointer; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .ignored-chip.show { display: block; }
+    .start-overlay {
+      display: none; position: fixed; inset: 0; z-index: 80; background: rgba(0, 0, 0, 0.94);
+      align-items: center; justify-content: center; flex-direction: column; gap: 14px; cursor: pointer;
+      font-size: 20px; letter-spacing: 0.06em; color: var(--warm);
+    }
+    .start-overlay.show { display: flex; }
+    .start-overlay small { font-size: 13px; color: var(--muted); letter-spacing: 0.04em; }
+
+    /* Wall Kiosk & Landscape Tablet Modes */
+    body.kiosk .app { padding: 28px 40px; }
+    body.kiosk .caption-live { font-size: 28px; line-height: 1.35; max-width: 82%; -webkit-line-clamp: 4; }
+    body.kiosk .status-line { font-size: 19px; }
+    body.kiosk #voiceSelect, body.kiosk #strategyBtn, body.kiosk #modeBtn, body.kiosk #drawerBtn, body.kiosk .metrics-line { display: none; }
+    body.shared #drawerBtn, body.shared .metrics-line { display: none; }
+    @media (orientation: landscape) and (min-width: 820px) {
+      body.panel .stage { flex-direction: row; gap: 40px; }
+      body.panel #orbCanvas { width: 260px; height: 260px; }
+      body.panel .caption-live { text-align: left; max-width: 520px; font-size: 22px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand"><span id="connDot" class="dot"></span>AIA <span id="roomTag" class="room-tag"></span></div>
+      <div class="topbar-right">
+        <button id="strategyBtn" class="select-pill" type="button" title="Toggle Auto vs Strategy Mode">Auto Mode</button>
+        <select id="voiceSelect" class="select-pill" aria-label="AIA Voice">
+          <option value="aia-blend">AIA Blend · Warm</option>
+          <option value="aia-orpheus">AIA Orpheus · Tara</option>
+          <option value="aia-chatterbox">AIA Chatterbox</option>
+          <option value="aia-heart">AIA Heart</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="stage">
+      <canvas id="orbCanvas" width="640" height="640"></canvas>
+      <div>
+        <div id="statusLine" class="status-line">Tap orb to begin</div>
+        <div id="captionLive" class="caption-live"></div>
+        <div id="metricsLine" class="metrics-line"></div>
+        <div id="deepPill" class="deep-pill">Background synthesis running…</div>
+        <div id="ignoredChip" class="ignored-chip" role="button" aria-label="Send ignored speech"></div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button id="micBtn" class="btn-pill">Start Audio</button>
+      <button id="attnBtn" class="btn-pill">Always On</button>
+      <button id="modeBtn" class="btn-pill">Hands-Free</button>
+      <button id="drawerBtn" class="btn-pill">Drawer <span id="drawerBadge" class="badge" style="display:none">0</span></button>
+    </div>
+  </div>
+
+  <div id="startOverlay" class="start-overlay">
+    <div>Tap to start AIA</div>
+    <small id="startHint">Microphone access requires one tap</small>
+  </div>
+
+  <div id="confirmSheet" class="confirm-sheet">
+    <div id="confirmTitle" class="confirm-title">Action Confirmation</div>
+    <div id="confirmLabel" class="confirm-label"></div>
+    <div class="confirm-actions">
+      <button id="confirmCancel" class="btn-cancel">Cancel</button>
+      <button id="confirmApprove" class="btn-approve">Confirm</button>
+    </div>
+  </div>
+
+  <div id="drawer" class="drawer">
+    <div id="drawerCloseArea" class="drawer-handle"></div>
+    <div class="drawer-header">
+      <h3>Conversation &amp; Notes</h3>
+      <button id="drawerCloseBtn" class="btn-pill" style="padding:5px 12px;font-size:12px;">Close</button>
+    </div>
+    <div id="drawerBody" class="drawer-body"></div>
+    <form id="textForm" class="text-bar">
+      <input id="textInput" type="text" placeholder="Ask silently…" autocomplete="off" />
+      <button type="submit">Send</button>
+    </form>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

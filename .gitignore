@@ -1,0 +1,47 @@
+# Secrets & local overrides (NEVER commit)
+.env
+.env.*
+!.env.example
+*.local.json
+aliases.json
+config/aliases.json
+config/*.local.*
+
+# Python & virtualenvs
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+.venv-*/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+dist/
+build/
+
+# Model weights, audio samples, and local indexes
+models/
+**/models/*.onnx
+**/models/*.gguf
+**/models/*.bin
+**/models/*.safetensors
+*.onnx
+*.gguf
+*.pt
+*.pth
+*.wav
+*.mp3
+*.pcm
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+*.bak*

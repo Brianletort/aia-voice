@@ -1,0 +1,48 @@
+{
+  "switches": {
+    "switch.holiday_tree": {
+      "label": "Holiday tree",
+      "aliases": ["holiday tree", "christmas tree", "living room tree", "the tree"]
+    },
+    "switch.porch_string_lights": {
+      "label": "Porch lights",
+      "aliases": ["porch string lights", "patio lights", "porch tree"]
+    },
+    "switch.office_desk_lamp": {
+      "label": "Desk lamp",
+      "aliases": ["desk lamp", "office lamp"]
+    }
+  },
+  "lights": {
+    "light.bedroom_lamp": {
+      "label": "Bedroom lamp",
+      "aliases": ["bedroom light", "bedroom lamp", "nightstand light"]
+    }
+  },
+  "area_aliases": {
+    "bedroom": ["Primary Bedroom", "Bedroom"],
+    "office": ["Office", "Study"],
+    "living": ["Living Room", "Family Room"],
+    "porch": ["Front Porch", "Patio"]
+  },
+  "climate_zones": {
+    "main": "climate.main_floor_thermostat",
+    "downstairs": "climate.main_floor_thermostat",
+    "kitchen": "climate.main_floor_thermostat",
+    "bedroom": "climate.bedroom_thermostat",
+    "upstairs": "climate.upstairs_thermostat",
+    "spa": "climate.spa_thermostat"
+  },
+  "climate_labels": {
+    "climate.main_floor_thermostat": "main floor",
+    "climate.bedroom_thermostat": "bedroom",
+    "climate.upstairs_thermostat": "upstairs",
+    "climate.spa_thermostat": "spa"
+  },
+  "default_climate_zone": "main",
+  "security_aliases": {
+    "garage": "cover.garage_door",
+    "garage door": "cover.garage_door",
+    "front door": "lock.front_door"
+  }
+}
