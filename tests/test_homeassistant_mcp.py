@@ -126,6 +126,9 @@ def test_relative_and_clamped_climate() -> None:
     assert ha2.calls[0][2]["temperature"] == 82.0
     assert clamp_temperature("climate.spa_thermostat", 102) == 102.0
 
+    q = run(ha2.fastpath().handle("What temperature is the kitchen?"))
+    assert q["handled"] and q["ok"] and "70" in q["spoken"]
+
 
 def test_security_never_executes_on_fastpath_and_requires_out_of_band_confirm(monkeypatch) -> None:
     for text in ("open the garage door", "unlock the front door", "disarm the alarm"):

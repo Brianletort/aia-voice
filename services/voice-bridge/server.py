@@ -271,7 +271,8 @@ async def voice_ws(ws: WebSocket) -> None:
     room = (qp.get("room") or "").strip()[:40] or None
     # Accept both ?trust=shared and ?tier=shared for backward compatibility
     tier = gating.normalize_tier(qp.get("trust") or qp.get("tier"))
-    attention = gating.normalize_attention(qp.get("attention"))
+    raw_attn = qp.get("attention")
+    attention = gating.normalize_attention(raw_attn if raw_attn else ("guarded" if tier == "shared" else "open"))
     last_assistant_done: float | None = None
 
     http_client = httpx.AsyncClient(timeout=30.0)

@@ -87,7 +87,7 @@ def _parse_climate(t: str, cfg: dict[str, Any]) -> Intent | None:
     if not _CLIMATE_WORDS.search(t) and not re.match(r"^how (?:warm|hot|cold) is it\b", t):
         return None
     zone = _find_zone(t, cfg)
-    if re.match(r"^(?:what(?:'s| is| are)|how (?:warm|hot|cold) is)\b", t):
+    if re.match(r"^(?:what(?:'s|\s+is|\s+are|\s+temperature|\s+temp)\b|how (?:warm|hot|cold) is\b)", t):
         return Intent("climate_query", zone=zone)
     m = re.search(r"\b(?:to|at)\s+(\d{2,3})\b", t)
     if m and re.match(r"^(?:set|change|make|put|turn|bring)\b", t):
