@@ -350,12 +350,14 @@ class OpenCodeEventHub:
 class OpenCodeSession:
     """Drives an OpenCode agent session with KV prefix pre-warming and <10ms interrupt."""
 
-    def __init__(self, http: httpx.AsyncClient, hub: OpenCodeEventHub) -> None:
+    def __init__(self, http: httpx.AsyncClient, hub: OpenCodeEventHub, tier: str = "private") -> None:
         self.http = http
         self.hub = hub
         self.opencode_url = hub.opencode_url
         self.auth_header = hub.auth_header
-        self.agent = os.environ.get("OPENCODE_AGENT", "work-voice").strip()
+        default_agent = os.environ.get("OPENCODE_AGENT", "work-voice").strip()
+        shared_agent = os.environ.get("OPENCODE_SHARED_AGENT", default_agent).strip() or default_agent
+        self.agent = shared_agent if tier == "shared" else default_agent
         self.provider_id = os.environ.get("OPENCODE_PROVIDER_ID", "local").strip()
         self.fast_model_id = os.environ.get("OPENCODE_MODEL_ID", "voice-fast").strip()
         self.strategy_model_id = os.environ.get("OPENCODE_STRATEGY_MODEL_ID", self.fast_model_id).strip()

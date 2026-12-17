@@ -238,14 +238,14 @@ async def _transcribe_pcm16(client: httpx.AsyncClient, pcm_bytes: bytes) -> tupl
     )
 
 
-def _create_llm_session(http_client: httpx.AsyncClient) -> Any:
+def _create_llm_session(http_client: httpx.AsyncClient, tier: str = "private") -> Any:
     if LLM_BACKEND == "anthropic":
         return AnthropicSession(http_client, SHARED_MCP_REGISTRY)
     if LLM_BACKEND == "opencode":
         global OPENCODE_HUB
         if OPENCODE_HUB is None:
             OPENCODE_HUB = OpenCodeEventHub(OPENCODE_URL, load_opencode_auth())
-        return OpenCodeSession(http_client, OPENCODE_HUB)
+        return OpenCodeSession(http_client, OPENCODE_HUB, tier=tier)
     return OpenAICompatibleSession(http_client, SHARED_MCP_REGISTRY)
 
 
@@ -275,7 +275,7 @@ async def voice_ws(ws: WebSocket) -> None:
     last_assistant_done: float | None = None
 
     http_client = httpx.AsyncClient(timeout=30.0)
-    llm_session = _create_llm_session(http_client)
+    llm_session = _create_llm_session(http_client, tier=tier)
 
     async def _fastpath_post(path: str, body: dict[str, Any]) -> dict[str, Any]:
         r = await http_client.post(
