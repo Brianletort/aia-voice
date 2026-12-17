@@ -629,7 +629,10 @@ async def voice_ws(ws: WebSocket) -> None:
                         room = str(ctrl.get("room") or "").strip()[:40] or None
                         fast.room = room
                     if "tier" in ctrl or "trust" in ctrl:
-                        tier = gating.normalize_tier(ctrl.get("trust") or ctrl.get("tier"))
+                        requested_tier = gating.normalize_tier(ctrl.get("trust") or ctrl.get("tier"))
+                        # Security invariant: a connection opened as 'shared' can NEVER escalate to 'private' mid-session
+                        if tier != "shared":
+                            tier = requested_tier
                     if "attention" in ctrl:
                         attention = gating.normalize_attention(ctrl["attention"])
                 elif ctype == "barge_in":
